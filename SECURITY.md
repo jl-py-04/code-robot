@@ -4,7 +4,7 @@ Assessment date: **2026-12-09**.
 
 The compatible frontend dependency update below is applied and verified. Installed
 versions and the project's persisted and regenerated lockfiles match the tested
-update. Post-update browser checks also passed.
+update. Local browser checks after the dependency update also passed.
 
 ## Application scope
 
@@ -15,8 +15,9 @@ request bodies, uploaded files and decoded source. Uploaded files are closed
 after processing; framework upload handling can use temporary storage.
 
 Linux workers also lower CPU and address-space limits and disable core dumps.
-Those platform-specific controls require verification on the deployment host.
-Windows development does not apply the Linux memory limit.
+The 89-test suite passed on Debian 13, including normal worker behavior; live
+CPU or memory exhaustion was not fault-injected. Windows development does not
+apply the Linux memory limit.
 
 | Application limit | Value |
 | --- | --- |
@@ -81,14 +82,53 @@ change. No automatic monitoring or response-time commitment is implied.
 
 ## Public deployment requirements
 
+The deployment uses Debian 13, a dedicated `code-robot` service account and Caddy
+for verified HTTPS/WSS at [Code Robot](https://code-robot.hardware-jl-py.dev).
+The checking API listens on `127.0.0.1:8020`; the Reflex ASGI service uses Granian
+with **one worker** on `127.0.0.1:8021`. The deployment enables
+`CODE_ROBOT_PRODUCTION_LIMITS=1` and `REFLEX_TRANSPORT=websocket`.
+
+The production guard is provided by
+`frontend/code_robot_ui/production_limits.py` and enabled through the upload API
+factory. Its counters cover the Reflex ASGI service and are process-local: the
+documented global budgets require the single-worker deployment. This deployment
+proxies all traffic, including static assets, through the Reflex service. Review
+the design before adding workers or serving assets outside the guard.
+
+| Production guard | Global limit | Per client IP |
+| --- | --- | --- |
+| Concurrent HTTP requests | 128 | 64 |
+| HTTP request rate | 50/s, burst 600 | 5/s, burst 120 |
+| Concurrent uploads | 2 | No separate per-IP upload slot limit |
+| Upload rate | 60/min, burst 6 | 10/min, burst 3 |
+| Concurrent WebSockets | 16 | 4 |
+| Incoming WebSocket message rate | 20/s, burst 100 | 2/s, burst 20 |
+
+Uploads have an absolute 30-second deadline. Engine.IO is configured for
+65,536-byte messages, and the application guard also checks WebSocket message
+size after ASGI server assembly. This application check runs after assembly;
+server and edge limits remain part of the resource boundary.
+
+The client-IP registry holds at most 2,048 entries, with a 600-second idle expiry.
+The guard trusts its dedicated client-IP header only from a loopback peer.
+Caddy overwrites that header before proxying requests, including when a client
+supplies a conflicting value.
+
+Certificate-verified HTTPS and WebSocket upgrades passed deployment checks.
+The site's WebSocket origin was accepted; a foreign origin was rejected with
+HTTP 403. Controlled upload probes also exercised HTTP 429 throttling.
+
+Maintain these deployment conditions:
+
 - Export and serve a static SPA with `ssr: false`; do not expose Node, Bun or Vite
   development servers publicly.
 - Put public HTTP and WebSocket traffic behind HTTPS/WSS and a trusted proxy.
   Keep the checking API and internal Reflex service on private interfaces.
 - Enforce request-rate, connection and request-body limits at the public entry
   point. Use a dedicated service account and service-level resource limits.
-- Verify Linux worker limits, actual deployed artifacts and process permissions.
-  Keep submitted source out of logs and review dependency advisories when updating.
+- Recheck Linux worker limits, deployed artifacts and process permissions when
+  changing the service configuration. Keep submitted source out of logs and review
+  dependency advisories when updating.
 
 The package assessment does not cover unknown vulnerabilities, malicious package
 contents, operating-system or interpreter security, or an unreviewed deployment

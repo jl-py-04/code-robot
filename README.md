@@ -1,6 +1,5 @@
 # Code Robot
 
-
 A Python syntax checker built with **FastAPI** and **Reflex**. Upload one `.py`
 file to see whether its syntax is valid, or view the first compiler error and its
 reported line. The interface supports light and dark themes.
@@ -13,7 +12,7 @@ the checker's scope.
 
 [Open Code Robot](https://code-robot.hardware-jl-py.dev)
 
-Status: deployment in progress.
+Status: live.
 
 ## Features
 
@@ -21,6 +20,7 @@ Status: deployment in progress.
 - Clear results with `is_valid`, a message and an optional error line.
 - Separate checking processes with a timeout and bounded concurrency.
 - Server-side request, file-size and character limits.
+- Production guards for HTTP requests, uploads and WebSocket traffic.
 - No application database or saved history of checks.
 
 The Reflex interface calls a separate FastAPI backend over HTTP. The backend
@@ -94,9 +94,10 @@ From the project root with the virtual environment activated:
 python -m pytest -q
 ```
 
-The suite contains **75 tests** covering syntax and line reporting, input
+The suite contains **89 tests** covering syntax and line reporting, input
 validation, encoding and upload limits, the Reflex upload boundary, real process
-timeouts, bounded concurrency, non-execution, service errors and upload cleanup.
+timeouts, bounded concurrency, non-execution, service errors, upload cleanup and
+the production HTTP, upload and WebSocket guard.
 
 ## Security
 
@@ -109,14 +110,14 @@ passing tests do not establish that a deployment is free of vulnerabilities.
 
 ```text
 backend/     FastAPI routes, validation and the isolated syntax worker
-frontend/    Reflex components, upload state and HTTP client
+frontend/    Reflex components, upload state, HTTP client and production guard
 tests/       Automated application and process-boundary tests
 ```
 
 ## License
 
-Released under the [MIT License](LICENSE). Third-party dependencies retain their
-respective licenses.
+Released under the [MIT License](LICENSE). Copyright (c) 2026 jl-py-04.
+Third-party dependencies retain their respective licenses.
 
 ## Acknowledgement
 
