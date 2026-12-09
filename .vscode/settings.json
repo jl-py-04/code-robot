@@ -1,0 +1,21 @@
+{
+  "python.analysis.extraPaths": [
+    "./backend",
+    "./frontend"
+  ],
+  "files.associations": {
+    "bun.lock": "jsonc"
+  },
+  "json.schemas": [
+    {
+      "fileMatch": [
+        "**/bun.lock"
+      ],
+      "schema": {
+        "type": "object",
+        "allowComments": true,
+        "allowTrailingCommas": true
+      }
+    }
+  ]
+}

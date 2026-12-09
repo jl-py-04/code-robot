@@ -1,0 +1,15 @@
+# Virtual environments and private configuration
+.venv*/
+.env*
+
+# Python caches and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Generated Reflex files
+.web/
+.states/
+
+# Local logs
+*.log
