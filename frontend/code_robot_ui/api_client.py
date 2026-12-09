@@ -1,9 +1,11 @@
 """Send Python files to the separate Code Robot API."""
 
 import httpx
+import os
+
 from pydantic import BaseModel, ConfigDict, Field
 
-API_BASE_URL = "http://127.0.0.1:8000"
+API_BASE_URL = os.getenv("CODE_ROBOT_API_BASE_URL", "http://127.0.0.1:8000")
 REQUEST_TIMEOUT_SECONDS = 10.0
 MAX_UPLOAD_BYTES = 1_000_000
 

@@ -9,6 +9,12 @@ Submitted programs are compiled without being executed. Runtime behavior,
 installed imports, program logic and the security of submitted code are outside
 the checker's scope.
 
+## Live demo
+
+[Open Code Robot](https://code-robot.hardware-jl-py.dev)
+
+Status: deployment in progress.
+
 ## Features
 
 - File upload with Python encoding detection, including UTF-8 BOM and coding declarations.
@@ -22,7 +28,7 @@ starts a Python syntax worker and returns its result.
 
 ## Run locally
 
-Development and tests use **Python 3.15.0**. From the project root in PowerShell:
+Development and tests use **Python 3.15**. From the project root in PowerShell:
 
 ```powershell
 py -3.15 -m venv .venv
